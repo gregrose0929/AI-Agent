@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Chat</title>
+    <script
+        src="https://cdn.platform.openai.com/deployments/chatkit/chatkit.js"
+        async
+    ></script>
+    <script>
+        // Wait for ChatKit to load and initialize
+        async function initializeChatKit() {
+            // Wait for the custom element to be defined
+            await customElements.whenDefined('openai-chatkit');
+            
+            const chatkit = document.createElement('openai-chatkit');
+            
+            chatkit.setOptions({
+                api: {
+                    async getClientSecret(currentClientSecret) {
+                        try {
+                            if (!currentClientSecret) {
+                                const res = await fetch('/api/chatkit/start', { method: 'POST' });
+                                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                                const data = await res.json();
+                                console.log('Got client secret:', data);
+                                return data.client_secret;
+                            }
+                            const res = await fetch('/api/chatkit/refresh', {
+                                method: 'POST',
+                                body: JSON.stringify({ currentClientSecret }),
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                            });
+                            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                            const data = await res.json();
+                            console.log('Refreshed client secret:', data);
+                            return data.client_secret;
+                        } catch (error) {
+                            console.error('Error getting client secret:', error);
+                            throw error;
+                        }
+                    },
+                },
+            });
+            
+            // Style the chatkit element
+            chatkit.style.position = 'fixed';
+            chatkit.style.bottom = '20px';
+            chatkit.style.right = '20px';
+            chatkit.style.height = '600px';
+            chatkit.style.width = '400px';
+            chatkit.style.zIndex = '1000';
+            
+            document.body.appendChild(chatkit);
+        }
+        
+        // Initialize when the page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeChatKit);
+        } else {
+            initializeChatKit();
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .feature p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .chat-section {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-section h2 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .chat-section p {
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+        }
+
+        footer {
+            color: white;
+            text-align: center;
+            margin-top: auto;
+            padding: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Agent Assistant</h1>
+            <p class="subtitle">Your intelligent conversation partner, powered by ChatKit</p>
+        </header>
+
+        <div class="content">
+            <h2 style="color: #333; margin-bottom: 20px;">Welcome to Your AI-Powered Experience</h2>
+            <p style="color: #666; line-height: 1.8; font-size: 1.1rem;">
+                This website integrates OpenAI's ChatKit to provide you with an intelligent AI agent that can help answer questions, 
+                provide information, and engage in meaningful conversations. The chat interface will appear in the bottom right 
+                corner of your screen.
+            </p>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">💬</div>
+                    <h3>Natural Conversations</h3>
+                    <p>Chat naturally with our AI agent just like you would with a human assistant.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Instant Responses</h3>
+                    <p>Get quick and accurate answers to your questions in real-time.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Always Available</h3>
+                    <p>24/7 availability means help is always just a message away.</p>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="#" class="cta-button" onclick="alert('Look for the chat widget in the bottom right corner!'); return false;">
+                    Start Chatting Now
+                </a>
+            </div>
+        </div>
+
+        <div class="chat-section">
+            <h2>💡 How to Use</h2>
+            <p>
+                Look for the chat widget in the <strong>bottom right corner</strong> of your screen. 
+                Click on it to start a conversation with our AI agent!
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 AI Agent Assistant. Powered by OpenAI ChatKit.</p>
+    </footer>
+</body>
+</html>
